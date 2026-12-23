@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Chess Analyser</title>
+<meta name="description" content="Review your Chess.com and Lichess games with Stockfish 19 in your browser.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#141414">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 4'%3E%3Cpath fill='%23e8e8e8' d='M0 0h4v4H0z'/%3E%3Cpath fill='%23262626' d='M2 0h2v2H2zM0 2h2v2H0z'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/pieces.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav id="nav" aria-label="Main">
+  <a class="brand" href="#/games"><svg viewBox="0 0 4 4" width="20" height="20" aria-hidden="true"><path fill="#e8e8e8" d="M0 0h4v4H0z"/><path fill="#3a3a3a" d="M2 0h2v2H2zM0 2h2v2H0z"/></svg><span>Chess Analyser</span></a>
+  <a href="#/games" data-p="games"><svg class="ic"><use href="assets/icons.svg#list"/></svg><span>Games</span></a>
+  <a href="#/board" data-p="board"><svg class="ic"><use href="assets/icons.svg#swords"/></svg><span>Analysis</span></a>
+  <a href="#/insights" data-p="insights"><svg class="ic"><use href="assets/icons.svg#chart-no-axes-column"/></svg><span>Insights</span></a>
+  <a href="#/settings" data-p="settings"><svg class="ic"><use href="assets/icons.svg#settings"/></svg><span>Settings</span></a>
+  <div id="status" role="status"><b id="stName">Stockfish 19</b><span id="stText">Starting</span><div class="track"><i id="stBar"></i></div></div>
+</nav>
+
+<main>
+<section id="games" class="page" hidden>
+  <div class="head"><h1>Games</h1><button id="importBtn"><svg class="ic"><use href="assets/icons.svg#upload"/></svg>Import PGN</button></div>
+  <form id="connect">
+    <div class="seg" role="radiogroup" aria-label="Site"><label><input type="radio" name="site" value="chesscom" checked><span>Chess.com</span></label><label><input type="radio" name="site" value="lichess"><span>Lichess</span></label></div>
+    <input id="user" placeholder="Username" aria-label="Username" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button class="pri" id="loadBtn">Load games</button>
+    <div id="ratings"></div>
+  </form>
+  <p id="msg" role="status"></p>
+  <div id="bar" hidden>
+    <label class="find"><svg class="ic"><use href="assets/icons.svg#search"/></svg><input id="q" type="search" placeholder="Opponent or opening" aria-label="Search games"></label>
+    <select id="fTc" aria-label="Time control"><option value="">All time controls</option></select>
+    <select id="fRes" aria-label="Result"><option value="">All results</option><option value="win">Wins</option><option value="loss">Losses</option><option value="draw">Draws</option></select>
+    <select id="fDone" aria-label="Review state"><option value="">All games</option><option value="1">Reviewed</option><option value="0">Not reviewed</option></select>
+    <button id="batch"></button>
+  </div>
+  <div id="tableBox" hidden><table><thead><tr><th>Result</th><th>Players</th><th class="c2">Opening</th><th class="c3">Time control</th><th class="num">Accuracy</th><th class="c3 num">Moves</th><th class="c2">Played</th><th><span class="vh">Actions</span></th></tr></thead><tbody id="rows"></tbody></table></div>
+  <div class="foot"><button id="more" hidden>Show more</button><button id="older" hidden>Load older games</button></div>
+  <div id="empty" hidden><h2>Load your games to start</h2><p>Enter your Chess.com or Lichess username above. Your public games appear here, ready to review.</p><button id="sample">Open a sample game</button></div>
+</section>
+
+<section id="board" class="page" hidden>
+  <div id="left">
+    <div class="who" id="top"></div>
+    <div id="play"><div id="ev" role="img"><i id="evw"></i><b id="evt"></b></div><div id="bd" aria-label="Chess board"></div></div>
+    <div class="who" id="bot"></div>
+  </div>
+  <aside id="panel">
+    <div class="tabs" role="tablist"><button role="tab" id="tMoves" aria-selected="true" aria-controls="pMoves">Analysis</button><button role="tab" id="tReport" aria-selected="false" aria-controls="pReport">Report</button></div>
+    <div id="pMoves" role="tabpanel" aria-labelledby="tMoves">
+      <div id="coach" aria-live="polite"></div>
+      <div id="eng"><div class="eh"><label class="sw"><input type="checkbox" id="live" checked><span></span>Engine</label><span id="dep"></span><label class="sw" title="Stockfish answers each move you try"><input type="checkbox" id="reply"><span></span>Play vs engine</label></div><div id="lines"></div></div>
+      <div id="opening"></div>
+      <div id="moves" aria-label="Moves"></div>
+      <svg id="graph" role="img" aria-label="White's winning chances through the game"></svg>
+    </div>
+    <div id="pReport" role="tabpanel" aria-labelledby="tReport" hidden>
+      <div id="acc"></div><div id="counts"></div>
+      <div class="acts"><button id="copyPgn">Copy annotated PGN</button><button id="copySum">Copy summary</button><button id="again">Review again</button><a id="site" class="btn" target="_blank" rel="noopener" hidden>View original</a></div><p id="copied" class="mute" role="status"></p>
+    </div>
+    <div id="ctl"><button id="first" aria-label="First position"><svg class="ic"><use href="assets/icons.svg#chevrons-left"/></svg></button><button id="prev" aria-label="Previous move"><svg class="ic"><use href="assets/icons.svg#chevron-left"/></svg></button><button id="next" aria-label="Next move"><svg class="ic"><use href="assets/icons.svg#chevron-right"/></svg></button><button id="last" aria-label="Last position"><svg class="ic"><use href="assets/icons.svg#chevrons-right"/></svg></button><button id="flip" aria-label="Flip board" title="Flip board (F)"><svg class="ic"><use href="assets/icons.svg#repeat"/></svg></button><button id="nextErr">Next mistake</button></div>
+  </aside>
+</section>
+
+<section id="insights" class="page" hidden><div class="head"><h1>Insights</h1></div><div id="ins"></div></section>
+
+<section id="settings" class="page" hidden>
+  <div class="head"><h1>Settings</h1></div>
+  <div class="set"><div><h2>Engine</h2><p>Full uses the complete neural network and is the strongest. It downloads once, about 99 MB. Lite is 2 MB and suits phones and slow connections.</p></div><select id="sKind" aria-label="Engine"><option value="full">Stockfish 19 Full</option><option value="lite">Stockfish 19 Lite</option></select></div>
+  <div class="set"><div><h2>CPU threads</h2><p id="thNote">More threads make analysis faster. Leave one or two free to keep your computer responsive.</p></div><select id="sTh" aria-label="CPU threads"></select></div>
+  <div class="set"><div><h2>Review depth</h2><p>Deeper reviews are more accurate and take longer.</p></div><select id="sDepth" aria-label="Review depth"><option value="13">Fast (depth 13)</option><option value="16">Standard (depth 16)</option><option value="20">Deep (depth 20)</option><option value="24">Maximum (depth 24)</option></select></div>
+  <div class="set"><div><h2>Board colours</h2></div><div id="themes" role="radiogroup" aria-label="Board colours"></div></div>
+  <div class="set"><div><h2>Saved games</h2><p id="saved"></p></div><button id="wipe" class="dan">Delete all games</button></div>
+  <p class="mute about">Engine: <a href="https://github.com/official-stockfish/Stockfish">Stockfish</a>, built for browsers by <a href="https://github.com/nmrugg/stockfish.js">stockfish.js</a>, GPLv3. Accuracy uses the formulas Lichess publishes, so scores differ a little from Chess.com. This site is not affiliated with Chess.com or Lichess.</p>
+</section>
+</main>
+
+<dialog id="imp" aria-labelledby="impH"><form method="dialog"><div class="head"><h2 id="impH">Import games</h2><button class="icb" value="cancel" aria-label="Close"><svg class="ic"><use href="assets/icons.svg#x"/></svg></button></div></form>
+<p class="mute">Paste a PGN with one or many games, or a FEN position. You can also drop .pgn files anywhere on the page.</p>
+<textarea id="pgn" aria-label="PGN or FEN" spellcheck="false" placeholder="1. e4 e5 2. Nf3 Nc6"></textarea><p id="err" role="alert"></p>
+<div class="acts"><button id="go" class="pri">Import</button><button id="file">Choose files</button><input id="fileIn" type="file" accept=".pgn,.txt" multiple hidden></div></dialog>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

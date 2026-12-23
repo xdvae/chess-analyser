@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: chess-analyser
+    runtime: static
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./public
+    headers:
+      - path: /*
+        name: Cross-Origin-Opener-Policy
+        value: same-origin
+      - path: /*
+        name: Cross-Origin-Embedder-Policy
+        value: require-corp
+      - path: /engine/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable

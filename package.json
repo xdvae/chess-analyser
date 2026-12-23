@@ -1,0 +1,14 @@
+{
+  "name": "chess-analyser",
+  "version": "1.0.0",
+  "description": "Chess game review with Stockfish 19 running in the browser",
+  "license": "GPL-3.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "node scripts/build.mjs && node server.mjs"
+  },
+  "dependencies": { "stockfish": "19.0.2" }
+}
